@@ -7,8 +7,11 @@ import { useState } from "react";
 
 export default function ReconciliationAudit() {
   const queryClient = useQueryClient();
-  const { data: audits = [] } = useQuery({ queryKey: ["balanceAudits"], queryFn: fetchBalanceAudits });
-  const { data: runs = [] } = useQuery({ queryKey: ["reconciliations"], queryFn: fetchRecentReconciliations });
+  const { data: rawAudits } = useQuery({ queryKey: ["balanceAudits"], queryFn: fetchBalanceAudits });
+  const { data: rawRuns } = useQuery({ queryKey: ["reconciliations"], queryFn: fetchRecentReconciliations });
+
+  const audits = Array.isArray(rawAudits) ? rawAudits : [];
+  const runs = Array.isArray(rawRuns) ? rawRuns : [];
 
   const [running, setRunning] = useState(false);
 
@@ -22,7 +25,7 @@ export default function ReconciliationAudit() {
     onSettled: () => setRunning(false),
   });
 
-  const latestRun = runs[0];
+  const latestRun = runs.length > 0 ? runs[0] : null;
 
   return (
     <div className="bg-navy-900/80 border border-navy-800 rounded-xl p-5 shadow-md space-y-4">

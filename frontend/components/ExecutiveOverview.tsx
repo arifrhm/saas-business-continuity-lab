@@ -5,10 +5,15 @@ import { fetchTransactions, fetchAccounts, fetchRecentReconciliations, fetchReco
 import { ArrowUpRight, CheckCircle2, Clock, ShieldCheck, AlertCircle, RefreshCw, Zap } from "lucide-react";
 
 export default function ExecutiveOverview() {
-  const { data: transactions = [] } = useQuery({ queryKey: ["transactions"], queryFn: fetchTransactions });
-  const { data: accounts = [] } = useQuery({ queryKey: ["accounts"], queryFn: fetchAccounts });
-  const { data: reconciliations = [] } = useQuery({ queryKey: ["reconciliations"], queryFn: fetchRecentReconciliations });
-  const { data: recoveries = [] } = useQuery({ queryKey: ["recoveries"], queryFn: fetchRecoveryRuns });
+  const { data: rawTransactions } = useQuery({ queryKey: ["transactions"], queryFn: fetchTransactions });
+  const { data: rawAccounts } = useQuery({ queryKey: ["accounts"], queryFn: fetchAccounts });
+  const { data: rawReconciliations } = useQuery({ queryKey: ["reconciliations"], queryFn: fetchRecentReconciliations });
+  const { data: rawRecoveries } = useQuery({ queryKey: ["recoveries"], queryFn: fetchRecoveryRuns });
+
+  const transactions = Array.isArray(rawTransactions) ? rawTransactions : [];
+  const accounts = Array.isArray(rawAccounts) ? rawAccounts : [];
+  const reconciliations = Array.isArray(rawReconciliations) ? rawReconciliations : [];
+  const recoveries = Array.isArray(rawRecoveries) ? rawRecoveries : [];
 
   const completedTxs = transactions.filter((t) => t.status === "COMPLETED");
   const pendingTxs = transactions.filter((t) => t.status === "PENDING" || t.status === "PROCESSING");
@@ -18,11 +23,11 @@ export default function ExecutiveOverview() {
   const totalSettledIDR = completedTxs.reduce((sum, t) => sum + parseFloat(t.amount || "0"), 0);
 
   // Latest reconciliation
-  const latestRec = reconciliations[0];
-  const hasDiscrepancy = latestRec && (latestRec.duplicate_transactions > 0 || latestRec.missing_transactions > 0 || latestRec.mismatched_transactions > 0);
+  const latestRec = reconciliations.length > 0 ? reconciliations[0] : null;
+  const hasDiscrepancy = !!latestRec && (latestRec.duplicate_transactions > 0 || latestRec.missing_transactions > 0 || latestRec.mismatched_transactions > 0);
 
   // Latest recovery run
-  const latestRecovery = recoveries[0];
+  const latestRecovery = recoveries.length > 0 ? recoveries[0] : null;
 
   return (
     <div className="space-y-4">

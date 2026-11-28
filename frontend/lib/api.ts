@@ -19,17 +19,20 @@ export async function fetchHealth(): Promise<SystemHealth> {
 
 export async function fetchAccounts(): Promise<Account[]> {
   const res = await fetch(`${API_BASE}/accounts`);
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
 }
 
 export async function fetchTransactions(): Promise<Transaction[]> {
   const res = await fetch(`${API_BASE}/transactions?limit=50`);
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
 }
 
 export async function fetchTransactionJournal(id: string): Promise<JournalEntry[]> {
   const res = await fetch(`${API_BASE}/transactions/${id}/journal`);
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
 }
 
 export async function fetchTimeline(): Promise<{
@@ -37,12 +40,17 @@ export async function fetchTimeline(): Promise<{
   journal_entries: JournalEntry[];
 }> {
   const res = await fetch(`${API_BASE}/system/timeline`);
-  return res.json();
+  const data = await res.json();
+  return {
+    infrastructure_events: Array.isArray(data?.infrastructure_events) ? data.infrastructure_events : [],
+    journal_entries: Array.isArray(data?.journal_entries) ? data.journal_entries : [],
+  };
 }
 
 export async function fetchSimulationFailures(): Promise<FailureControl[]> {
   const res = await fetch(`${API_BASE}/simulation/failures`);
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
 }
 
 export async function toggleFailure(key: string, enabled: boolean, config: Record<string, any> = {}) {
@@ -66,17 +74,20 @@ export async function runReconciliation(): Promise<ReconciliationRun> {
 
 export async function fetchRecentReconciliations(): Promise<ReconciliationRun[]> {
   const res = await fetch(`${API_BASE}/reconciliation/runs`);
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
 }
 
 export async function fetchBalanceAudits(): Promise<BalanceAudit[]> {
   const res = await fetch(`${API_BASE}/reconciliation/balance-audits`);
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
 }
 
 export async function fetchRecoveryRuns(): Promise<RecoveryRun[]> {
   const res = await fetch(`${API_BASE}/recovery/runs`);
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
 }
 
 export async function runScenario(scenario: string): Promise<ScenarioResult> {

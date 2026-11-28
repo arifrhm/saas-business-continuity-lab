@@ -7,11 +7,12 @@ import { useState } from "react";
 
 export default function IncidentControlCenter() {
   const queryClient = useQueryClient();
-  const { data: controls = [] } = useQuery({
+  const { data: rawControls } = useQuery({
     queryKey: ["simulationFailures"],
     queryFn: fetchSimulationFailures,
   });
 
+  const controls = Array.isArray(rawControls) ? rawControls : [];
   const [injecting, setInjecting] = useState(false);
 
   const toggleMutation = useMutation({

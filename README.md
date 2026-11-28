@@ -4,6 +4,10 @@
 
 An enterprise-grade distributed systems engineering platform demonstrating how mission-critical financial applications maintain transaction integrity, survive infrastructure outages, and recover with mathematically provable zero data loss.
 
+[![Walkthrough Demo](docs/assets/01-executive-overview.png)](docs/walkthrough.md)
+
+> 📹 **[Read the Full Step-by-Step Walkthrough Guide & Watch Demo Video](docs/walkthrough.md)** (Recorded in real time with `ego-browser`).
+
 ---
 
 ## 🏛️ System Architecture

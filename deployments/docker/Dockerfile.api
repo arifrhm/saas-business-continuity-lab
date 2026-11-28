@@ -1,21 +1,9 @@
-# Multi-stage Go Dockerfile for Backend API
-FROM golang:1.24-alpine AS builder
-
-WORKDIR /app
-RUN apk add --no-cache git gcc musl-dev
-
-COPY go.mod go.sum ./
-RUN go mod download
-
-COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o /bin/api ./cmd/api
-
 FROM alpine:3.20
 
 WORKDIR /app
 RUN apk add --no-cache ca-certificates tzdata curl
 
-COPY --from=builder /bin/api /app/api
+COPY bin/api /app/api
 COPY migrations /app/migrations
 
 ENV PORT=8080 \

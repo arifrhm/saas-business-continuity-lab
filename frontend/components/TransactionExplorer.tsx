@@ -8,8 +8,11 @@ import { Send, History, CheckCircle2, Clock, XCircle, AlertCircle, ArrowRight, E
 
 export default function TransactionExplorer() {
   const queryClient = useQueryClient();
-  const { data: transactions = [] } = useQuery({ queryKey: ["transactions"], queryFn: fetchTransactions });
-  const { data: accounts = [] } = useQuery({ queryKey: ["accounts"], queryFn: fetchAccounts });
+  const { data: rawTransactions } = useQuery({ queryKey: ["transactions"], queryFn: fetchTransactions });
+  const { data: rawAccounts } = useQuery({ queryKey: ["accounts"], queryFn: fetchAccounts });
+
+  const transactions = Array.isArray(rawTransactions) ? rawTransactions : [];
+  const accounts = Array.isArray(rawAccounts) ? rawAccounts : [];
 
   // Custom transfer form state
   const [sourceId, setSourceId] = useState("");
@@ -19,11 +22,13 @@ export default function TransactionExplorer() {
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
 
   // Journal query for selected transaction
-  const { data: journal = [] } = useQuery({
+  const { data: rawJournal } = useQuery({
     queryKey: ["journal", selectedTx?.id],
     queryFn: () => (selectedTx ? fetchTransactionJournal(selectedTx.id) : Promise.resolve([])),
     enabled: !!selectedTx,
   });
+
+  const journal = Array.isArray(rawJournal) ? rawJournal : [];
 
   const transferMutation = useMutation({
     mutationFn: sendTransfer,
