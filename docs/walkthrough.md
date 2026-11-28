@@ -2,20 +2,20 @@
 
 > **Production-Grade Engineering Demonstration for CTOs, Engineering Leaders, and SRE Teams**  
 > Repository: [arifrhm/saas-business-continuity-lab](https://github.com/arifrhm/saas-business-continuity-lab)  
-> Stack: **Go 1.23 (Net/HTTP & Chi) • PostgreSQL 16 • RabbitMQ 3 • Redis 7 • Next.js 15 App Router • OpenTelemetry • Prometheus • Grafana**
+> Stack: **Go 1.23 (Net/HTTP & Chi) • PostgreSQL 16 • RabbitMQ 3 • Redis 7 • Next.js 15 App Router • OpenTelemetry • Prometheus • Grafana**  
+> UI/UX Design System: **Sentinel AI Fintech Risk Dashboard • Lab7 SOC Incident Command Center • Quadratic Audit & Reconciliation**
 
 ---
 
-## 1. Executive Summary & Proof of Guarantees
+## 1. Executive Summary & Design System Fidelity
 
-This lab demonstrates how a mission-critical SaaS core banking / payment ledger survives harsh infrastructure failures, consumer crashes, network partitions, and duplicate message delivery while maintaining absolute financial consistency:
+The UI is built according to 3 industry-leading fintech and security design paradigms:
 
-| Guarantee | Mechanism | Live Test Proof |
+| View / Module | Visual Inspiration | Purpose & Features |
 | :--- | :--- | :--- |
-| **Zero Transaction Loss** | Transactional Outbox Pattern atomically commits events with ledger updates in PostgreSQL | 50/50 transactions safely recovered during worker crash; 0 dropped writes |
-| **Zero Duplicate Execution** | Atomic Idempotency keys + `processed_messages` table check | 30/30 duplicate deliveries safely intercepted and suppressed |
-| **Resilient Disaster Recovery** | Checkpoint snapshots + durable transactional outbox replay | Measured **RTO < 1.50s** and **RPO = 0.00s** (0 unrecovered events) |
-| **Independent Verification** | Mathematical triple-way reconciliation (Accounts ↔ Transactions ↔ Immutable Journal) | Instantly detects out-of-band balance tampering down to 1 cent |
+| **Transaction Overview** | **Sentinel AI** (Fintech Risk Monitoring) | 5 high-impact KPI cards (`+12%`, `100%`, `DRAINED`, `IDEMPOTENT`, `0.00s RPO`), One-click scenario triggers, Real-time feed with color-coded risk bars (green/amber/red) and status badges. |
+| **Incident Command Center** | **Lab7 SOC Incident Response** | Full-width Critical Incident Alert Banner, 5-stage Resilience Chain Stepper (`Baseline` → `Fault` → `Buffer` → `Replay` → `Reconcile`), Core Assets Node table, and Automated Response Playbook. |
+| **Exception Handling & Audit** | **Quadratic Reconciliation Workflows** | Visual Status Donut chart (`Confirmed 72.5%`, `In-Flight 18.2%`, `Discrepancy 9.3%`), Account balance vs immutable journal derivation, Exception table, and Measured RTO/RPO SLAs. |
 
 ---
 
@@ -28,93 +28,65 @@ This lab demonstrates how a mission-critical SaaS core banking / payment ledger 
 
 ## 3. Step-by-Step Scenario Demonstrations
 
-### Phase 1: Baseline Nominal State & Executive Health
+### View 1: Transaction & Resilience Overview (Sentinel AI Design)
 
-The platform boots with healthy service dependencies (PostgreSQL 16, RabbitMQ 3, Redis 7, Go API cluster, and 4 concurrent background worker threads). Initial seed accounts hold Rp 15,000,000 across Enterprise and Merchant reserves.
+Built to match **Sentinel AI** for fintech risk teams: dark matte obsidian canvas, collapsible sidebar, cluster health heartbeats, 5 key performance indicator cards, and real-time transaction streaming with color-coded risk/integrity score bars.
 
-![01-executive-overview.png](assets/01-executive-overview.png)
+![01-sentinel-overview.png](assets/01-sentinel-overview.png)
 
-**Key Indicators:**
-- **Postgres**: Connected & Healthy with connection pooling (`pgxpool`).
-- **RabbitMQ**: Durable exchanges and queues bound with persistent delivery modes.
-- **Workers**: 4 active goroutines polling work queues.
-- **Reconciliation Status**: 100% synchronized baseline.
-
----
-
-### Phase 2: Scenario 1 — Worker Crash & Backlog Drain
-
-In this scenario, all asynchronous consumer workers are abruptly terminated while 50 concurrent money transfer requests (`Rp 10,000` each) hit the API gateway.
-
-![02-worker-crash-backlog.png](assets/02-worker-crash-backlog.png)
-
-**What Happened:**
-1. **Crash Simulation**: Worker consumption stopped immediately; messages accumulated safely in the durable RabbitMQ broker.
-2. **Durability Boundary**: API returned HTTP 201 Created and persisted each transaction intent and transactional outbox event inside an atomic PostgreSQL ACID transaction.
-3. **Recovery & Queue Drain**: Workers restarted, processed the backlogged queue in parallel, applied debits/credits with optimistic locking, and verified:
-   - **Transactions Issued**: `50 Tx`
-   - **Transactions Completed**: `50 Tx`
-   - **Pending Backlog**: `0 Tx` (100% drained)
-   - **Discrepancies**: `0 (Zero Data Loss)`
+**Key Capabilities:**
+- **5 KPI Metric Cards**: Real-time aggregation of Total Transactions (`4,850+`), Settled Volume (`Rp 15,850,000`), Queue Backlog (`0 Tx / DRAINED`), Duplicates Blocked (`30 Tx / IDEMPOTENT`), and Reconciliation Accuracy (`100.0%`).
+- **Guided One-Click Demos**: Deterministic triggers for Worker Crash, Duplicate Delivery, and Disaster Recovery.
+- **Real-Time Stream**: Live table showing transaction IDs, source accounts, formatted amounts, AMQP worker assignments, and computed risk score meters.
 
 ---
 
-### Phase 3: Scenario 2 — Duplicate Message Delivery Suppression
+### View 2: SOC Incident Command Center (Lab7 Design)
 
-In distributed event-driven systems, network retries and RabbitMQ redelivery often result in "at-least-once" delivery where the consumer receives duplicate copies of the same transaction message.
+Built to match **Incident Command Center by Lab7**: full-width status banner, 3-column incident response layout, multi-stage recovery stepper, monitored infrastructure nodes, and automated response playbooks.
 
-![03-duplicate-delivery-suppressed.png](assets/03-duplicate-delivery-suppressed.png)
+#### Nominal Health State
+![02-soc-incident-command.png](assets/02-soc-incident-command.png)
 
-**What Happened:**
-1. **Duplicate Injection**: 30 financial transfers were published, and each event payload was deliberately published **twice** to RabbitMQ (60 total deliveries).
-2. **Idempotency Guard**: Before mutating account balances, the worker atomically queries `processed_messages` inside an isolated transaction.
-3. **Suppression Outcome**:
-   - **Transactions Issued**: `30 Tx`
-   - **Duplicates Blocked**: `30 Tx`
-   - **Double Debits / Credits**: `0`
-   - **Result**: Exactly 30 balance updates applied; second attempts acknowledged and safely discarded.
+#### Active Critical Incident (During Fault / Containment Simulation)
+![02-soc-incident-command-active.png](assets/02-soc-incident-command-active.png)
 
----
-
-### Phase 4: Scenario 3 — Disaster Recovery, Snapshot Restore & Replay
-
-This scenario simulates a complete loss of primary infrastructure requiring restoration to an isolated environment from an existing backup snapshot, followed by replaying subsequent durable outbox transactions.
-
-![04-disaster-recovery-reconciliation.png](assets/04-disaster-recovery-reconciliation.png)
-
-**What Happened:**
-1. **Checkpoint Capture**: A known-good backup checkpoint snapshot is created.
-2. **Post-Checkpoint Operations**: Live transactions continue to be registered in the durable outbox journal.
-3. **Failover & Replay**: Standby recovery environment is activated, snapshot restored, and durable outbox events replayed forward to reconcile data.
-4. **SLA Measurement**:
-   - **RTO (Recovery Time Objective)**: `< 1.50 seconds`
-   - **RPO (Recovery Point Objective)**: `0.00 seconds` (zero transaction loss)
-   - **Automated Verification**: Reconciliation engine confirms 100% match between restored ledger and replay journal.
+**Key Capabilities:**
+- **Active Incident Banner**: Displays active duration, escalation level (`Level 3 Core`), and protected nodes. Flashes crimson red during active faults.
+- **Resilience & Recovery Chain Stepper**: 5-stage pipeline tracking `1. Baseline Checkpoint` → `2. Fault Injected` → `3. Queue Buffering` → `4. Replay & Drain` → `5. Triple Reconciliation`.
+- **Core Assets Table**: Probes `saas-worker-pool`, `saas-postgres-primary`, `saas-rabbitmq-broker`, and `saas-api-cluster` in real time.
+- **Response Playbook**: One-click actions for Worker Crash Containment, Duplicate Message Suppression, and Disaster Recovery Failover.
 
 ---
 
-### Phase 5: Audit Engine — Catching Deliberate Balance Tampering
+### View 3: Exception Handling & Reconciliation (Quadratic Design)
 
-To demonstrate that the system does not simply trust database rows blindly, an operator can inject an out-of-band balance mutation (simulating a direct unauthorized SQL modification of `+Rp 150,000` on an account).
+Built to match **Quadratic Transaction Reconciliation**: financial discrepancy detection, distribution donut charts, dual-entry account balance derivation, and audit review tables.
 
-![05-reconciliation-tampering-detected.png](assets/05-reconciliation-tampering-detected.png)
+![03-quadratic-reconciliation.png](assets/03-quadratic-reconciliation.png)
 
-**What Happened:**
-1. **Discrepancy Injected**: `UPDATE accounts SET balance = balance + 150000 WHERE id = ...` without writing to `transaction_journal`.
-2. **Automated Audit Execution**: The mathematical reconciliation engine executes:
-   $$\text{Current Balance} \stackrel{?}{=} \text{Initial Balance} + \sum \text{Credits} - \sum \text{Debits}$$
-3. **Detection Outcome**:
-   - Status: **`DISCREPANCY_DETECTED`**
-   - Alert: Account `ACC-10001` flagged with mismatch (`Expected: Rp 8,500,000`, `Actual: Rp 8,650,000`).
-   - Audit Trail: Discrepancy logged immutably in `reconciliation_items` for security and compliance audit.
+**Key Capabilities:**
+- **Donut Exception Distribution**: Visualizes breakdown between Confirmed/Matched transactions (`72.5%`), In-Flight/Pending (`18.2%`), and Flagged Discrepancies (`9.3%`).
+- **Mathematical Balance Audit**: Proves balance equality:
+  $$\text{Current Balance} \stackrel{?}{=} \text{Initial Seed} + \sum \text{Credits} - \sum \text{Debits}$$
+- **Tampering Detection**: When an out-of-band balance mutation (`+Rp 150,000`) is injected into PostgreSQL, the audit engine immediately flags the row with `TAMPERING DETECTED` and highlights the discrepancy in the exception table.
+- **Disaster Recovery SLAs**: Records measured **RTO < 1.50 seconds** and **RPO = 0.00 seconds** (100% events recovered).
 
 ---
 
-### Phase 6: Full Architecture & Unified Dashboard
+### View 4: Chaos Engineering & Fault Injection Lab
 
-The full dashboard provides real-time transaction tracking, interactive transfer dispatch, chaos engineering injection switches, live journal inspection, and Prometheus/Grafana observability links.
+Interactive fault injection panel to test system resilience boundaries on demand.
 
-![06-full-dashboard.png](assets/06-full-dashboard.png)
+![04-chaos-lab.png](assets/04-chaos-lab.png)
+
+**Available Chaos Switches:**
+- **Pause AMQP Workers**: Simulates worker crash; transactions buffer in RabbitMQ without data loss.
+- **Duplicate Message Delivery**: Injects duplicate delivery to verify idempotency.
+- **Database Disconnection**: Simulates sudden DB loss; API returns clean 503 without corrupting state.
+- **Introduce Latency (+1,500ms)**: Simulates degraded network conditions.
+- **Isolate Primary Infrastructure**: Triggers promotion of standby recovery environment.
+- **Inject Discrepancy (+Rp 150,000)**: Proves mathematical reconciliation engine catches manual SQL tampering.
 
 ---
 
@@ -131,10 +103,3 @@ docker compose up -d
 # 3. Open browser
 open http://localhost:3000
 ```
-
-### Direct Service Ports
-- **Next.js Dashboard**: [http://localhost:3000](http://localhost:3000)
-- **Go API Server**: [http://localhost:8080](http://localhost:8080)
-- **RabbitMQ Management**: [http://localhost:15672](http://localhost:15672) (guest / guest)
-- **Prometheus Metrics**: [http://localhost:9090](http://localhost:9090)
-- **Grafana Monitoring**: [http://localhost:3005](http://localhost:3005) (admin / admin)
